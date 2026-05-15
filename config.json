@@ -1,0 +1,18 @@
+{
+  "shopOpen": true,
+  "salonName": "The Basement",
+  "address": "les rosier",
+  "phone": "+213 XX XX XX XX",
+  "instagram": "https://instagram.com/yourpage",
+  "facebook": "https://facebook.com/yourpage",
+  "tiktok": "",
+  "googleMaps": "",
+  "quoteOfTheDay": "L'élégance est au rendez-vous.",
+  "aboutText": "Bienvenue dans notre salon. Notre équipe met son savoir-faire à votre service pour une coupe soignée et un moment de détente.",
+  "adminPassword": "admin123",
+  "workingHours": {
+    "start": "09:00",
+    "end": "19:00"
+  },
+  "slotDurationMinutes": 30
+}

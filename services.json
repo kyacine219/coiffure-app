@@ -1,0 +1,10 @@
+{
+  "services": [
+    {
+      "id": 4,
+      "name": "Degradé",
+      "price": "500"
+    }
+  ],
+  "nextId": 5
+}

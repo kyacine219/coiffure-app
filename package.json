@@ -1,0 +1,15 @@
+{
+  "name": "coiffure-rendez-vous",
+  "version": "1.0.0",
+  "description": "Barbershop appointment booking — Coiffure Rendez-Vous",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
