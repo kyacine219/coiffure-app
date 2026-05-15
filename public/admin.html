@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin — Coiffure Rendez-Vous</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="page-admin">
+    <header class="site-header site-header--compact admin-top">
+      <div class="wrap header-row">
+        <div>
+          <p class="eyebrow">Tableau de bord</p>
+          <h1 class="salon-name salon-name--sm font-display">Coiffure Rendez-Vous</h1>
+        </div>
+        <a class="btn btn-ghost btn-glow" href="/">Retour au site</a>
+      </div>
+    </header>
+
+    <main class="wrap main-admin">
+      <section id="authSection" class="card card-auth card--soft">
+        <h2 class="font-display">Accès administrateur</h2>
+        <p class="lead">Entrez le mot de passe configuré dans <code>config.json</code> (champ <code>adminPassword</code>).</p>
+        <form id="adminAuthForm" class="form form-inline">
+          <label class="field field-grow">
+            <span class="sr-only">Mot de passe</span>
+            <input type="password" id="adminPassword" autocomplete="current-password" required />
+          </label>
+          <button type="submit" class="btn btn-primary btn-glow">Connexion</button>
+        </form>
+        <p id="authError" class="alert alert-error hidden" role="alert"></p>
+      </section>
+
+      <div id="dashboardSection" class="hidden">
+        <nav class="admin-tabs" aria-label="Sections administrateur">
+          <button type="button" class="admin-tab is-active" data-tab="bookings">Réservations</button>
+          <button type="button" class="admin-tab" data-tab="settings">Paramètres</button>
+          <button type="button" class="admin-tab" data-tab="services">Services &amp; tarifs</button>
+        </nav>
+
+        <section id="panelBookings" class="admin-panel">
+          <div class="toolbar">
+            <div class="filters" role="group" aria-label="Filtrer par statut">
+              <button type="button" class="btn btn-filter is-active" data-filter="all">Tous</button>
+              <button type="button" class="btn btn-filter" data-filter="pending">En attente</button>
+              <button type="button" class="btn btn-filter" data-filter="approved">Approuvés</button>
+              <button type="button" class="btn btn-filter" data-filter="rejected">Refusés</button>
+            </div>
+            <button type="button" class="btn btn-ghost" id="refreshBtn">Actualiser</button>
+          </div>
+
+          <div id="adminAlert" class="alert alert-error hidden" role="alert"></div>
+
+          <div class="table-wrap card card-table card--soft">
+            <table class="bookings-table">
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Téléphone</th>
+                  <th>Date</th>
+                  <th>Heure</th>
+                  <th>Message</th>
+                  <th>Note admin</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsBody"></tbody>
+            </table>
+            <p id="emptyState" class="empty hidden">Aucune réservation pour ce filtre.</p>
+          </div>
+        </section>
+
+        <section id="panelSettings" class="admin-panel hidden">
+          <div class="settings-grid">
+            <div class="card card--soft settings-card">
+              <h2 class="font-display card-title">État du salon</h2>
+              <p class="muted small">Contrôle manuel : les clients voient un bandeau et ne peuvent pas réserver lorsque le salon est fermé.</p>
+              <button type="button" class="btn btn-toggle btn-glow" id="shopToggleBtn" aria-pressed="true">
+                <span id="shopToggleLabel">Boutique OUVERTE 🟢</span>
+              </button>
+            </div>
+
+            <div class="card card--soft settings-card settings-card--wide">
+              <h2 class="font-display card-title">Informations salon</h2>
+              <form id="settingsForm" class="form settings-form">
+                <label class="field">
+                  <span>Nom du salon</span>
+                  <input type="text" id="setSalonName" required />
+                </label>
+                <label class="field">
+                  <span>Adresse</span>
+                  <textarea id="setAddress" rows="2"></textarea>
+                </label>
+                <label class="field">
+                  <span>Téléphone</span>
+                  <input type="text" id="setPhone" />
+                </label>
+                <label class="field">
+                  <span>Instagram (URL, vide = masqué)</span>
+                  <input type="url" id="setInstagram" placeholder="https://..." />
+                </label>
+                <label class="field">
+                  <span>Facebook (URL, vide = masqué)</span>
+                  <input type="url" id="setFacebook" placeholder="https://..." />
+                </label>
+                <label class="field">
+                  <span>TikTok (URL, vide = masqué)</span>
+                  <input type="url" id="setTiktok" placeholder="https://..." />
+                </label>
+                <label class="field">
+                  <span>Lien Google Maps (vide = masqué)</span>
+                  <input type="url" id="setGoogleMaps" placeholder="https://maps.google.com/..." />
+                </label>
+                <label class="field">
+                  <span>Citation / message vedette (page d’accueil)</span>
+                  <textarea id="setQuote" rows="2" maxlength="500"></textarea>
+                </label>
+                <label class="field">
+                  <span>Texte « À propos » (page d’accueil)</span>
+                  <textarea id="setAbout" rows="5" maxlength="4000"></textarea>
+                </label>
+                <button type="submit" class="btn btn-primary btn-glow" id="settingsSaveBtn">Enregistrer les paramètres</button>
+                <p id="settingsMsg" class="alert hidden" role="status"></p>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <section id="panelServices" class="admin-panel hidden">
+          <div class="card card--soft settings-card">
+            <h2 class="font-display card-title">Ajouter un service</h2>
+            <form id="serviceAddForm" class="form form-services-add">
+              <label class="field">
+                <span>Nom du service</span>
+                <input type="text" id="svcName" required maxlength="120" />
+              </label>
+              <label class="field">
+                <span>Prix (ex. 500 DZD)</span>
+                <input type="text" id="svcPrice" required maxlength="80" />
+              </label>
+              <button type="submit" class="btn btn-primary btn-glow">Ajouter</button>
+            </form>
+            <p id="servicesAdminMsg" class="alert hidden" role="status"></p>
+          </div>
+          <div class="card card--soft settings-card">
+            <h2 class="font-display card-title">Liste des services</h2>
+            <ul class="admin-service-list" id="adminServicesList"></ul>
+            <p id="adminServicesEmpty" class="muted hidden">Aucun service pour l’instant.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p class="muted">Admin — Coiffure Rendez-Vous</p>
+      </div>
+    </footer>
+
+    <script src="/script.js"></script>
+  </body>
+</html>

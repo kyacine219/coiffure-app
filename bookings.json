@@ -1,0 +1,27 @@
+{
+  "bookings": [
+    {
+      "id": 1,
+      "clientName": "YACINE",
+      "phone": "0771067874",
+      "appointmentDate": "2026-05-15",
+      "appointmentTime": "14:30",
+      "message": "JAM3A",
+      "status": "rejected",
+      "createdAt": "2026-05-13T21:02:22.541Z",
+      "adminNote": null
+    },
+    {
+      "id": 2,
+      "clientName": "YACINE",
+      "phone": "0771067874",
+      "appointmentDate": "2026-05-16",
+      "appointmentTime": "14:00",
+      "message": "SVP",
+      "status": "approved",
+      "createdAt": "2026-05-14T20:19:04.221Z",
+      "adminNote": null
+    }
+  ],
+  "nextId": 3
+}

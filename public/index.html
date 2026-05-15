@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Réservation — Coiffure Rendez-Vous</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="page-booking">
+    <div id="closedBanner" class="closed-banner hidden" role="alert">
+      <div class="wrap closed-banner__inner">
+        <span class="closed-banner__icon" aria-hidden="true">🔴</span>
+        <p class="closed-banner__text">
+          <strong>Nous sommes actuellement fermés.</strong> Les réservations en ligne ne sont pas disponibles pour le moment. Merci de votre compréhension.
+        </p>
+      </div>
+    </div>
+
+    <header class="site-header hero" id="heroSection">
+      <div class="wrap hero__inner">
+        <p class="eyebrow">Salon de coiffure</p>
+        <h1 class="hero__title font-display" id="salonName">Coiffure Rendez-Vous</h1>
+        <p class="hero__quote font-display" id="heroQuote"></p>
+        <div class="hero__badges">
+          <span id="shopStatusBadge" class="status-badge status-badge--open" aria-live="polite">Ouvert</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section reveal" id="aboutSection">
+        <div class="wrap">
+          <h2 class="section__title font-display">À propos</h2>
+          <div class="card card--soft about-card">
+            <p class="about-text" id="aboutText"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section reveal" id="servicesSection">
+        <div class="wrap">
+          <h2 class="section__title font-display">Services &amp; tarifs</h2>
+          <div class="card card--soft services-card">
+            <ul class="price-list" id="servicesList" aria-label="Liste des services"></ul>
+            <p id="servicesEmpty" class="muted hidden">Les tarifs seront affichés ici bientôt.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section reveal" id="bookingSection">
+        <div class="wrap">
+          <h2 class="section__title font-display">Prendre rendez-vous</h2>
+          <div class="card card--soft booking-card">
+            <p class="lead">
+              Choisissez une date et un créneau. Votre demande sera examinée par l’équipe avant confirmation.
+            </p>
+
+            <div id="bookingAlert" class="alert alert-error hidden" role="alert"></div>
+            <div id="bookingSuccess" class="alert alert-success hidden" role="status">
+              Votre demande a bien été reçue. Nous vous contacterons rapidement.
+            </div>
+
+            <fieldset id="bookingFieldset" class="booking-fieldset">
+              <legend class="sr-only">Formulaire de réservation</legend>
+              <form id="bookingForm" class="form" novalidate>
+                <label class="field">
+                  <span>Nom complet</span>
+                  <input type="text" name="clientName" id="clientName" required autocomplete="name" />
+                </label>
+                <label class="field">
+                  <span>Téléphone</span>
+                  <input type="tel" name="phone" id="phone" required autocomplete="tel" />
+                </label>
+                <label class="field">
+                  <span>Date</span>
+                  <input type="date" name="appointmentDate" id="appointmentDate" required />
+                </label>
+                <label class="field">
+                  <span>Créneau horaire</span>
+                  <select name="appointmentTime" id="appointmentTime" required disabled>
+                    <option value="">Choisissez d’abord une date</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Message (optionnel)</span>
+                  <textarea name="message" id="message" rows="3" maxlength="500"></textarea>
+                </label>
+                <button type="submit" class="btn btn-primary btn-glow" id="submitBtn">Envoyer la demande</button>
+              </form>
+            </fieldset>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer reveal" id="siteFooter">
+      <div class="wrap footer-grid">
+        <div class="footer-brand">
+          <p class="footer-logo font-display" id="footerSalonName">Coiffure Rendez-Vous</p>
+          <p class="muted footer-copy">© <span id="year"></span> <span id="footerSalonCopy">Coiffure Rendez-Vous</span></p>
+          <p class="footer-admin"><a href="/admin">Espace administrateur</a></p>
+        </div>
+        <div class="footer-contact">
+          <p class="footer-line" id="footerAddress"></p>
+          <p class="footer-line">
+            <a class="footer-phone" id="footerPhoneLink" href="#"></a>
+          </p>
+          <p class="footer-line hidden" id="footerMapsWrap">
+            <a id="footerMapsLink" class="footer-link" href="#" target="_blank" rel="noopener noreferrer">Google Maps</a>
+          </p>
+        </div>
+        <div class="footer-social" id="footerSocial" aria-label="Réseaux sociaux"></div>
+      </div>
+    </footer>
+
+    <script src="/script.js"></script>
+  </body>
+</html>
