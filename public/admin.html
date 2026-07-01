@@ -19,15 +19,22 @@
           <p class="eyebrow">Tableau de bord</p>
           <h1 class="salon-name salon-name--sm font-display">Coiffure Rendez-Vous</h1>
         </div>
-        <a class="btn btn-ghost btn-glow" href="/">Retour au site</a>
+        <div class="header-actions">
+          <a class="btn btn-ghost btn-glow" href="/">Retour au site</a>
+          <button type="button" class="btn btn-ghost btn-glow hidden" id="logoutBtn">Déconnexion</button>
+        </div>
       </div>
     </header>
 
     <main class="wrap main-admin">
       <section id="authSection" class="card card-auth card--soft">
-        <h2 class="font-display">Accès administrateur</h2>
-        <p class="lead">Entrez le mot de passe configuré dans <code>config.json</code> (champ <code>adminPassword</code>).</p>
+        <h2 class="font-display">Connexion administrateur</h2>
+        <p class="lead">Connectez-vous avec votre compte Supabase.</p>
         <form id="adminAuthForm" class="form form-inline">
+          <label class="field field-grow">
+            <span class="sr-only">Email</span>
+            <input type="email" id="adminEmail" placeholder="admin@example.com" autocomplete="email" required />
+          </label>
           <label class="field field-grow">
             <span class="sr-only">Mot de passe</span>
             <input type="password" id="adminPassword" autocomplete="current-password" required />
@@ -164,6 +171,8 @@
       </div>
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="/supabaseClient.js"></script>
     <script src="/script.js"></script>
   </body>
 </html>

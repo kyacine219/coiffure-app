@@ -159,7 +159,17 @@
     }
 
     async function loadConfigUI() {
-      const cfg = await fetchJSON("/api/config");
+      const { data: row, error } = await window.supabaseClient
+        .from('shop_config')
+        .select('*')
+        .single();
+      if (error) throw error;
+      const cfg = {
+        salonName: row.salon_name,
+        address: row.address,
+        ...(row.working_hours || {}),
+        ...(row.social_links || {}),
+      };
       el("salonName").textContent = cfg.salonName || "Coiffure Rendez-Vous";
       const hq = el("heroQuote");
       const q = cfg.quoteOfTheDay && String(cfg.quoteOfTheDay).trim();
@@ -200,7 +210,10 @@
 
     async function loadServicesUI() {
       try {
-        const list = await fetchJSON("/api/services");
+        const { data: list, error } = await window.supabaseClient
+          .from('services')
+          .select('*');
+        if (error) throw error;
         servicesList.innerHTML = "";
         if (!list || list.length === 0) {
           servicesEmpty.classList.remove("hidden");
@@ -266,19 +279,17 @@
       showErr(alertBox, "");
       successBox.classList.add("hidden");
       submitBtn.disabled = true;
-      const body = {
-        clientName: el("clientName").value,
-        phone: el("phone").value,
-        appointmentDate: el("appointmentDate").value,
-        appointmentTime: el("appointmentTime").value,
-        message: el("message").value,
-      };
       try {
-        await fetchJSON("/api/bookings", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        });
+        const { error } = await window.supabaseClient
+          .from('bookings')
+          .insert([{
+            full_name: el("clientName").value,
+            phone: el("phone").value,
+            date: el("appointmentDate").value,
+            time: el("appointmentTime").value,
+            message: el("message").value || null,
+          }]);
+        if (error) throw error;
         form.reset();
         dateInput.min = todayISO();
         timeSelect.innerHTML = "";
@@ -300,12 +311,13 @@
 
   /* ---------- Admin dashboard ---------- */
   if (path === "/admin" || path.endsWith("/admin.html")) {
-    const AUTH_KEY = "crv_admin_pw";
     const authSection = el("authSection");
     const dashSection = el("dashboardSection");
     const authForm = el("adminAuthForm");
     const authErr = el("authError");
+    const emailInput = el("adminEmail");
     const pwInput = el("adminPassword");
+    const logoutBtn = el("logoutBtn");
     const adminAlert = el("adminAlert");
     const tbody = el("bookingsBody");
     const emptyState = el("emptyState");
@@ -314,32 +326,29 @@
     let filter = "all";
     let rows = [];
 
-    function getStoredPassword() {
-      try {
-        return sessionStorage.getItem(AUTH_KEY) || "";
-      } catch (_) {
-        return "";
-      }
-    }
-
-    function setStoredPassword(p) {
-      try {
-        sessionStorage.setItem(AUTH_KEY, p);
-      } catch (_) {}
-    }
-
     function adminHeaders() {
-      const p = getStoredPassword();
-      return { "X-Admin-Password": p };
+      return { "X-Admin-Password": "supabase-auth" };
     }
 
-    async function verifyAndEnter(password) {
-      await fetchJSON("/api/bookings", {
-        headers: { "X-Admin-Password": password },
-      });
-      setStoredPassword(password);
+    function showDashboard() {
       authSection.classList.add("hidden");
       dashSection.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+    }
+
+    function showLogin() {
+      authSection.classList.remove("hidden");
+      dashSection.classList.add("hidden");
+      logoutBtn.classList.add("hidden");
+    }
+
+    async function verifyAndEnter(email, password) {
+      const { error } = await window.supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password,
+      });
+      if (error) throw error;
+      showDashboard();
       await refreshList();
       await loadSettingsForm();
       await refreshServicesAdmin();
@@ -348,12 +357,23 @@
     authForm.addEventListener("submit", async function (ev) {
       ev.preventDefault();
       showErr(authErr, "");
+      const email = emailInput.value;
       const password = pwInput.value;
       try {
-        await verifyAndEnter(password);
+        await verifyAndEnter(email, password);
       } catch (e) {
-        showErr(authErr, "Mot de passe incorrect ou erreur serveur.");
+        showErr(authErr, "Email ou mot de passe incorrect.");
       }
+    });
+
+    logoutBtn.addEventListener("click", async function () {
+      try {
+        await window.supabaseClient.auth.signOut();
+      } catch (_) {
+        // proceed even if signOut fails
+      }
+      showLogin();
+      rows = [];
     });
 
     document.querySelectorAll(".admin-tab").forEach(function (tab) {
@@ -379,7 +399,17 @@
     }
 
     async function loadSettingsForm() {
-      const cfg = await fetchJSON("/api/config");
+      const { data: row, error } = await window.supabaseClient
+        .from('shop_config')
+        .select('*')
+        .single();
+      if (error) throw error;
+      const cfg = {
+        salonName: row.salon_name,
+        address: row.address,
+        ...(row.working_hours || {}),
+        ...(row.social_links || {}),
+      };
       el("setSalonName").value = cfg.salonName || "";
       el("setAddress").value = cfg.address || "";
       el("setPhone").value = cfg.phone || "";
@@ -395,7 +425,15 @@
     shopToggleBtn.addEventListener("click", async function () {
       showMsg(el("settingsMsg"), "", "success");
       try {
-        const cfg = await fetchJSON("/api/config");
+        const { data: row, error } = await window.supabaseClient
+          .from('shop_config')
+          .select('*')
+          .single();
+        if (error) throw error;
+        const cfg = {
+          ...(row.working_hours || {}),
+          ...(row.social_links || {}),
+        };
         const next = !(cfg.shopOpen !== false);
         const data = await fetchJSON("/admin/settings", {
           method: "POST",
@@ -440,7 +478,10 @@
       const emptyEl = el("adminServicesEmpty");
       showMsg(el("servicesAdminMsg"), "", "success");
       try {
-        const list = await fetchJSON("/api/services");
+        const { data: list, error } = await window.supabaseClient
+          .from('services')
+          .select('*');
+        if (error) throw error;
         listEl.innerHTML = "";
         if (!list.length) {
           emptyEl.classList.remove("hidden");
@@ -493,11 +534,11 @@
       const price = window.prompt("Prix", currentPrice);
       if (price === null) return;
       try {
-        await fetchJSON("/admin/services/" + id, {
-          method: "PUT",
-          headers: Object.assign({ "Content-Type": "application/json" }, adminHeaders()),
-          body: JSON.stringify({ name: name, price: price }),
-        });
+        const { error } = await window.supabaseClient
+          .from('services')
+          .update({ name: name, price: price })
+          .eq('id', id);
+        if (error) throw error;
         showMsg(el("servicesAdminMsg"), "Service mis à jour.", "success");
         await refreshServicesAdmin();
       } catch (e) {
@@ -509,10 +550,11 @@
       const id = Number(ev.currentTarget.getAttribute("data-svc-del"));
       if (!window.confirm("Supprimer ce service ?")) return;
       try {
-        await fetchJSON("/admin/services/" + id, {
-          method: "DELETE",
-          headers: adminHeaders(),
-        });
+        const { error } = await window.supabaseClient
+          .from('services')
+          .delete()
+          .eq('id', id);
+        if (error) throw error;
         showMsg(el("servicesAdminMsg"), "Service supprimé.", "success");
         await refreshServicesAdmin();
       } catch (e) {
@@ -525,11 +567,10 @@
       const name = el("svcName").value;
       const price = el("svcPrice").value;
       try {
-        await fetchJSON("/admin/services", {
-          method: "POST",
-          headers: Object.assign({ "Content-Type": "application/json" }, adminHeaders()),
-          body: JSON.stringify({ name: name, price: price }),
-        });
+        const { error } = await window.supabaseClient
+          .from('services')
+          .insert([{ name: name, price: price }]);
+        if (error) throw error;
         el("svcName").value = "";
         el("svcPrice").value = "";
         showMsg(el("servicesAdminMsg"), "Service ajouté.", "success");
@@ -553,11 +594,14 @@
     }
 
     async function patchBooking(id, body) {
-      await fetchJSON("/api/bookings/" + id, {
-        method: "PATCH",
-        headers: Object.assign({ "Content-Type": "application/json" }, adminHeaders()),
-        body: JSON.stringify(body),
-      });
+      const updates = {};
+      if (body.status !== undefined) updates.status = body.status;
+      if (body.adminNote !== undefined) updates.admin_note = body.adminNote;
+      const { error } = await window.supabaseClient
+        .from('bookings')
+        .update(updates)
+        .eq('id', id);
+      if (error) throw error;
       await refreshList();
     }
 
@@ -749,7 +793,23 @@
     async function refreshList() {
       showErr(adminAlert, "");
       try {
-        rows = await fetchJSON("/api/bookings", { headers: adminHeaders() });
+        const { data: bookings, error } = await window.supabaseClient
+          .from('bookings')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        rows = (bookings || []).map(function (b) {
+          return {
+            id: b.id,
+            clientName: b.full_name,
+            phone: b.phone,
+            appointmentDate: b.date,
+            appointmentTime: b.time,
+            message: b.message,
+            status: b.status,
+            adminNote: b.admin_note,
+          };
+        });
         renderTable();
       } catch (e) {
         dashSection.classList.add("hidden");
@@ -765,20 +825,19 @@
     });
 
     (async function boot() {
-      const saved = getStoredPassword();
-      if (saved) {
-        pwInput.value = saved;
+      const { data: sessionData } = await window.supabaseClient.auth.getSession();
+      if (sessionData && sessionData.session) {
+        showDashboard();
         try {
-          await verifyAndEnter(saved);
-          return;
+          await refreshList();
+          await loadSettingsForm();
+          await refreshServicesAdmin();
         } catch (_) {
-          try {
-            sessionStorage.removeItem(AUTH_KEY);
-          } catch (e2) {}
+          showLogin();
         }
+      } else {
+        showLogin();
       }
-      authSection.classList.remove("hidden");
-      dashSection.classList.add("hidden");
     })();
   }
 })();
